@@ -1,0 +1,50 @@
+@layer components {
+  .empty-state {
+    @apply col-span-full flex items-center justify-center min-h-[60vh] px-4;
+  }
+
+  .empty-card {
+    @apply w-full max-w-md rounded-2xl border p-8 sm:p-10 text-center shadow-sm;
+    background-color: var(--app-surface);
+    border-color: var(--app-border);
+  }
+
+  .empty-badge {
+    @apply mx-auto mb-4 grid place-items-center rounded-full;
+    width: 56px;
+    height: 56px;
+    background-color: var(--app-surface-muted);
+    border: 1px solid var(--app-border);
+  }
+
+  .empty-title {
+    @apply text-xl font-semibold tracking-tight;
+  }
+
+  .empty-subtitle {
+    @apply mt-2 text-sm;
+    color: var(--app-muted);
+  }
+
+  .empty-actions {
+    @apply mt-6 flex items-center justify-center gap-3;
+  }
+
+  .empty-cta-secondary {
+    border-color: var(--app-border);
+  }
+
+  .empty-cta-secondary:hover {
+    transform: translateY(-1px);
+  }
+
+  .empty-cta-secondary:active {
+    transform: translateY(0);
+  }
+
+  .empty-hint {
+    @apply mt-4 text-xs;
+    color: var(--app-muted);
+  }
+}
+

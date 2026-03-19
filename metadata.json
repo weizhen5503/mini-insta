@@ -1,0 +1,8 @@
+{
+  "name": "Mini Instagram",
+  "description": "A polished mini Instagram experience with post exploration, detailed views, and image uploads.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

@@ -1,0 +1,15 @@
+@layer base {
+  body {
+    font-family: var(--app-font-sans);
+  }
+
+  .font-serif {
+    font-family: var(--app-font-serif);
+  }
+}
+
+@layer utilities {
+  .text-muted {
+    color: var(--app-muted);
+  }
+}

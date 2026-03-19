@@ -1,0 +1,50 @@
+:root {
+  /* Core colors */
+  --app-bg: #fafafa;            /* zinc-50-ish */
+  --app-fg: #18181b;            /* zinc-900-ish */
+  --app-surface: #ffffff;
+  --app-surface-muted: #f4f4f5; /* zinc-100-ish */
+  --app-border: #e4e4e7;        /* zinc-200-ish */
+  --app-muted: #71717a;         /* zinc-500-ish */
+
+  /* Brand / actions */
+  --app-primary: #18181b;
+  --app-on-primary: #ffffff;
+  --app-accent: #0284c7;        /* sky-600-ish */
+
+  /* Shape */
+  --app-radius-sm: 8px;
+  --app-radius-md: 12px;
+  --app-radius-lg: 16px;
+
+  /* Typography */
+  --app-font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --app-font-serif: var(--font-serif), serif;
+
+  /* Inputs */
+  --app-input-bg: #f4f4f5;          /* zinc-100-ish */
+  --app-input-bg-focus: #ffffff;
+  --app-input-border: transparent;
+  --app-input-border-focus: #e4e4e7; /* zinc-200-ish */
+  --app-input-placeholder: #a1a1aa;  /* zinc-400-ish */
+}
+
+/* Optional: enable later by setting <html data-theme="dark"> */
+[data-theme="dark"] {
+  --app-bg: #09090b;            /* zinc-950-ish */
+  --app-fg: #fafafa;
+  --app-surface: #0f0f12;
+  --app-surface-muted: #18181b;
+  --app-border: #27272a;
+  --app-muted: #a1a1aa;
+
+  --app-primary: #fafafa;
+  --app-on-primary: #09090b;
+  --app-accent: #38bdf8;        /* sky-400-ish */
+
+  --app-input-bg: #18181b;
+  --app-input-bg-focus: #09090b;
+  --app-input-border: transparent;
+  --app-input-border-focus: #27272a;
+  --app-input-placeholder: #71717a;
+}

@@ -1,0 +1,12 @@
+@import "./tokens.css";
+@import "./typography.css";
+@import "./buttons.css";
+@import "./forms.css";
+@import "./empty.css";
+
+@layer base {
+  body {
+    background-color: var(--app-bg);
+    color: var(--app-fg);
+  }
+}

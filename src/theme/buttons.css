@@ -1,0 +1,27 @@
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 select-none;
+    @apply rounded-lg px-4 py-2 text-sm font-semibold;
+    @apply transition-[transform,opacity,background-color,color,border-color] duration-150;
+    @apply disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-primary {
+    background-color: var(--app-primary);
+    color: var(--app-on-primary);
+  }
+  .btn-primary:hover {
+    opacity: 0.92;
+  }
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--app-fg);
+  }
+  .btn-ghost:hover {
+    background-color: var(--app-surface-muted);
+  }
+}
