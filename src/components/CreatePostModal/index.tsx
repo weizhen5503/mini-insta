@@ -1,15 +1,26 @@
+"use client";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Image as ImageIcon, Loader2, X } from "lucide-react";
-import { motion } from "motion/react";
+import { AlertCircle, Image as ImageIcon, X } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { alpha, useTheme } from "@mui/material/styles";
 import { CreatePostModalProps, PostFormValues } from "./props";
 import { ACCEPTED_IMAGE_TYPES, MAX_FILE_SIZE, postSchema } from "./settings";
-import { cn } from "@app/lib/utils";
 import { apiFetch } from "@app/api/client";
 
-
-export function CreatePostModal({isOpen, onClose, onSuccess}: CreatePostModalProps) {
+export function CreatePostModal({ isOpen, onClose, onSuccess }: CreatePostModalProps) {
+  const theme = useTheme();
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -19,7 +30,6 @@ export function CreatePostModal({isOpen, onClose, onSuccess}: CreatePostModalPro
     register,
     handleSubmit,
     setValue,
-    watch,
     reset,
     formState: { errors, isValid },
   } = useForm<PostFormValues>({
@@ -29,7 +39,7 @@ export function CreatePostModal({isOpen, onClose, onSuccess}: CreatePostModalPro
     },
   });
 
-  const imageFile = watch("image");
+  const captionRegister = register("caption");
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -59,8 +69,7 @@ export function CreatePostModal({isOpen, onClose, onSuccess}: CreatePostModalPro
       formData.append("caption", data.caption);
       formData.append("author", "Alex"); // Mocked author
 
-      // In a real app:
-      const res = await apiFetch("/posts", { method: "POST", body: formData, headers: {} });
+      await apiFetch("/posts", { method: "POST", body: formData, headers: {} });
 
       onSuccess();
       handleClose();
@@ -78,152 +87,197 @@ export function CreatePostModal({isOpen, onClose, onSuccess}: CreatePostModalPro
     onClose();
   };
 
-  if (!isOpen) return null;
+  const hasImageErr = Boolean(errors.image);
 
   return (
-    <motion.div
-      initial={{opacity: 0}}
-      animate={{opacity: 1}}
-      exit={{opacity: 0}}
-      transition={{duration: 0.15}}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+    <Dialog
+      open={isOpen}
+      onClose={() => handleClose()}
+      maxWidth="sm"
+      fullWidth
+      scroll="paper"
+      slotProps={{
+        backdrop: {
+          sx: {
+            backdropFilter: "blur(8px)",
+            bgcolor: alpha(theme.palette.common.black, 0.55),
+          },
+        },
+        paper: {
+          sx: {
+            borderRadius: 3,
+            maxHeight: "90vh",
+          },
+        },
+      }}
     >
-      <motion.div
-        initial={{opacity: 0}}
-        animate={{opacity: 1}}
-        exit={{opacity: 0}}
-        transition={{duration: 0.15}}
-        onClick={handleClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-      />
+      <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pb: 1, borderBottom: 1, borderColor: "divider" }}>
+        <Typography component="span" variant="subtitle1" sx={{ fontWeight: 600 }}>
+          Create new post
+        </Typography>
+        <IconButton onClick={handleClose} aria-label="Close" edge="end" size="small">
+          <X size={20} />
+        </IconButton>
+      </DialogTitle>
 
-      <motion.div
-        initial={{scale: 0.96, opacity: 0, y: 8}}
-        animate={{scale: 1, opacity: 1, y: 0}}
-        exit={{scale: 0.98, opacity: 0, y: 8}}
-        transition={{type: "spring", stiffness: 520, damping: 38}}
-        onClick={(e) => e.stopPropagation()}
-        className="relative bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
-      >
-        <div className="flex items-center justify-between p-4 border-b border-zinc-100">
-          <h2 className="font-semibold text-zinc-900">Create new post</h2>
-          <button
-            onClick={handleClose}
-            className="p-1 hover:bg-zinc-100 rounded-full transition-colors"
-          >
-            <X className="w-5 h-5 text-zinc-500"/>
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col overflow-y-auto">
+      <DialogContent sx={{ px: 0 }}>
+        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: "flex", flexDirection: "column" }}>
           {preview ? (
-            <div className="p-6">
-              <div className="h-56 sm:h-64 rounded-xl bg-black overflow-hidden border border-zinc-100 relative group">
-                <img src={preview} alt="Preview" className="w-full h-full object-contain"/>
-                <button
+            <Box sx={{ p: 3 }}>
+              <Box
+                sx={{
+                  height: { xs: 224, sm: 256 },
+                  borderRadius: 3,
+                  bgcolor: "black",
+                  overflow: "hidden",
+                  border: 1,
+                  borderColor: "divider",
+                  position: "relative",
+                  "&:hover .remove-preview-btn": { opacity: 1 },
+                }}
+              >
+                <Box component="img" src={preview} alt="" sx={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                <IconButton
                   type="button"
+                  className="remove-preview-btn"
                   onClick={() => {
                     setPreview(null);
-                    setValue("image", undefined as any);
+                    setValue("image", undefined as unknown as File);
                   }}
-                  className="absolute top-2 right-2 p-1.5 bg-black/50 hover:bg-black/70 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                  sx={{
+                    position: "absolute",
+                    top: 8,
+                    right: 8,
+                    bgcolor: alpha(theme.palette.common.black, 0.5),
+                    color: "common.white",
+                    opacity: { xs: 1, sm: 0 },
+                    transition: "opacity 0.2s",
+                    "&:hover": { bgcolor: alpha(theme.palette.common.black, 0.7) },
+                  }}
+                  aria-label="Remove image"
                 >
-                  <X className="w-4 h-4"/>
-                </button>
-              </div>
-            </div>
+                  <X size={16} />
+                </IconButton>
+              </Box>
+            </Box>
           ) : (
-            <div className="p-6">
-              <div
+            <Box sx={{ p: 3 }}>
+              <Box
                 onClick={() => fileInputRef.current?.click()}
-                className={cn(
-                  "h-44 rounded-xl border border-dashed border-zinc-200 bg-zinc-50 hover:bg-zinc-100",
-                  "flex items-center justify-between gap-4 px-5 transition-colors cursor-pointer",
-                  errors.image && "border-red-300 bg-red-50/30"
-                )}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                sx={{
+                  width: "100%",
+                  cursor: "pointer",
+                  border: "1px dashed",
+                  borderColor: hasImageErr ? "error.main" : "divider",
+                  bgcolor: hasImageErr ? alpha(theme.palette.error.main, 0.06) : alpha(theme.palette.text.primary, 0.03),
+                  borderRadius: 3,
+                  minHeight: 176,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 2,
+                  px: 2.5,
+                  py: 2,
+                  textAlign: "left",
+                  outline: "none",
+                  "&:focus-visible": { boxShadow: (t) => `0 0 0 2px ${t.palette.primary.main}` },
+                  "&:hover": {
+                    bgcolor: hasImageErr ? alpha(theme.palette.error.main, 0.08) : alpha(theme.palette.text.primary, 0.06),
+                  },
+                }}
               >
-                <div className="flex items-center gap-4">
-                  <div className={cn(
-                    "p-3 rounded-full",
-                    errors.image ? "bg-red-100" : "bg-zinc-200"
-                  )}>
-                    <ImageIcon className={cn(
-                      "w-6 h-6",
-                      errors.image ? "text-red-600" : "text-zinc-600"
-                    )}/>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-zinc-800">Upload an image</p>
-                    <p className="text-xs text-zinc-500">PNG/JPG, max 1MB</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="px-4 py-2 text-sm font-medium border border-zinc-200 bg-white hover:bg-zinc-50 rounded-lg transition-colors"
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      borderRadius: "50%",
+                      bgcolor: hasImageErr ? alpha(theme.palette.error.main, 0.15) : "action.hover",
+                    }}
+                  >
+                    <ImageIcon size={24} color={hasImageErr ? theme.palette.error.main : theme.palette.text.primary} />
+                  </Box>
+                  <Box>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      Upload an image
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      PNG/JPG, max 1MB
+                    </Typography>
+                  </Box>
+                </Box>
+                <Typography
+                  component="span"
+                  variant="body2"
+                  sx={{
+                    px: 2,
+                    py: 1,
+                    fontWeight: 600,
+                    border: 1,
+                    borderColor: "divider",
+                    borderRadius: 2,
+                    bgcolor: "background.paper",
+                  }}
                 >
                   Choose file
-                </button>
-              </div>
+                </Typography>
+              </Box>
 
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                accept="image/*"
-                className="hidden"
-              />
+              <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" hidden />
               {errors.image && (
-                <p className="mt-2 text-xs text-red-600 font-medium">
+                <Typography variant="caption" color="error" sx={{ fontWeight: 600, mt: 1, display: "block" }}>
                   {errors.image.message as string}
-                </p>
+                </Typography>
               )}
-            </div>
+            </Box>
           )}
 
-          <div className="p-6 space-y-4">
+          <Box sx={{ p: 3, pt: 0 }}>
             {(submitError || errors.caption) && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 text-red-600 rounded-lg text-sm">
-                <AlertCircle className="w-4 h-4 shrink-0"/>
-                {submitError || errors.caption?.message}
-              </div>
+              <Alert severity="error" icon={<AlertCircle size={18} />} sx={{ mb: 2 }}>
+                {submitError ?? errors.caption?.message}
+              </Alert>
             )}
 
-            <div>
-              <label className="block text-xs font-semibold text-zinc-500 uppercase mb-1 tracking-wider">
-                Caption
-              </label>
-              <textarea
-                {...register("caption")}
-                placeholder="Write a caption..."
-                className={cn(
-                  "w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-zinc-200 outline-none transition-all resize-none h-24 text-zinc-800",
-                  errors.caption && "border-red-300 focus:ring-red-100"
-                )}
-              />
-            </div>
+            <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: "block", fontWeight: 600, letterSpacing: "0.06em" }}>
+              CAPTION
+            </Typography>
+            <TextField
+              {...captionRegister}
+              placeholder="Write a caption..."
+              multiline
+              minRows={3}
+              fullWidth
+              error={Boolean(errors.caption)}
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  bgcolor: alpha(theme.palette.text.primary, 0.03),
+                },
+              }}
+            />
 
-            <button
+            <Button
               type="submit"
+              variant="contained"
+              color="primary"
+              fullWidth
               disabled={loading || !isValid}
-              className={cn(
-                "w-full py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2",
-                loading || !isValid
-                  ? "bg-zinc-100 text-zinc-400 cursor-not-allowed"
-                  : "bg-zinc-900 text-white hover:bg-zinc-800 active:scale-[0.98]"
-              )}
+              sx={{ mt: 2, py: 1.5, fontWeight: 600 }}
+              startIcon={loading ? <CircularProgress color="inherit" size={18} /> : null}
             >
-              {loading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin"/>
-                  Posting...
-                </>
-              ) : (
-                "Post"
-              )}
-            </button>
-          </div>
-        </form>
-      </motion.div>
-    </motion.div>
+              {loading ? "Posting…" : "Post"}
+            </Button>
+          </Box>
+        </Box>
+      </DialogContent>
+
+    </Dialog>
   );
 }

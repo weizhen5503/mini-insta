@@ -3,6 +3,12 @@
 import React from "react";
 import { AlertCircle, RefreshCw, Image as ImageIcon } from "lucide-react";
 import { motion } from "motion/react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Grid from "@mui/material/Grid";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { usePosts } from "@app/hooks/usePosts";
 import { PostCard } from "../PostCard";
 import { PostSkeleton } from "../Skeleton";
@@ -14,66 +20,100 @@ export function Feed({ onCreatePost }: FeedProps) {
 
   if (loading && posts.length === 0) {
     return (
-      <div className="max-w-5xl mx-auto py-8 px-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <Box sx={{ maxWidth: 1280, mx: "auto", py: 4, px: 2 }}>
+        <Grid container spacing={3}>
           {Array.from({ length: 8 }).map((_, i) => (
-            <PostSkeleton key={i} />
+            <Grid key={i} size={{ xs: 12, sm: 6, lg: 3 }}>
+              <PostSkeleton />
+            </Grid>
           ))}
-        </div>
-      </div>
+        </Grid>
+      </Box>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-      >
+    <Box sx={{ maxWidth: 1280, mx: "auto", py: 4, px: 2 }}>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ width: "100%" }}>
+      <Grid container spacing={3}>
         {posts.length === 0 && !loading && (
-          <div className="empty-state">
-            <div className="empty-card">
-              <div className="empty-badge">
-                {isAuthError ? <AlertCircle className="w-6 h-6 text-zinc-500" /> : <ImageIcon className="w-6 h-6 text-zinc-500" />}
-              </div>
-              <p className="empty-title">{isAuthError ? "Session required" : "Welcome to Mini Instagram"}</p>
-              <p className="empty-subtitle">
-                {isAuthError
-                  ? "Your session expired or the API key is missing. Please sign in again and refresh."
-                  : "Share your first photo, follow friends, and start your feed."}
-              </p>
-              <div className="empty-actions">
-                <button onClick={refresh} className="btn btn-primary">
-                  <RefreshCw className="w-4 h-4" />
-                  Refresh
-                </button>
-                <button
-                  type="button"
-                  onClick={onCreatePost}
-                  className="btn btn-ghost border bg-white empty-cta-secondary"
-                  disabled={!onCreatePost}
+          <Grid size={12}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: "60vh",
+                px: 2,
+              }}
+            >
+              <Paper
+                elevation={0}
+                sx={{
+                  maxWidth: 440,
+                  width: "100%",
+                  p: { xs: 4, sm: 5 },
+                  textAlign: "center",
+                  borderRadius: 4,
+                  border: 1,
+                  borderColor: "divider",
+                }}
+              >
+                <Box
+                  sx={{
+                    mx: "auto",
+                    mb: 2,
+                    width: 56,
+                    height: 56,
+                    borderRadius: "50%",
+                    display: "grid",
+                    placeItems: "center",
+                    bgcolor: "action.hover",
+                    border: 1,
+                    borderColor: "divider",
+                  }}
                 >
-                  Tap + to create
-                </button>
-              </div>
-              {!isAuthError && <p className="empty-hint">Tip: start by creating your first post.</p>}
-            </div>
-          </div>
+                  {isAuthError ? <AlertCircle size={24} /> : <ImageIcon size={24} />}
+                </Box>
+                <Typography variant="h6" sx={{ fontWeight: 600, letterSpacing: "-0.02em" }}>
+                  {isAuthError ? "Session required" : "Welcome to Mini Instagram"}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                  {isAuthError
+                    ? "Your session expired or the API key is missing. Please sign in again and refresh."
+                    : "Share your first photo, follow friends, and start your feed."}
+                </Typography>
+                <Stack direction="row" spacing={1.5} sx={{ mt: 3, justifyContent: "center", flexWrap: "wrap" }}>
+                  <Button variant="contained" color="primary" onClick={refresh} startIcon={<RefreshCw size={16} />}>
+                    Refresh
+                  </Button>
+                  <Button variant="outlined" onClick={onCreatePost} disabled={!onCreatePost}>
+                    Tap + to create
+                  </Button>
+                </Stack>
+                {!isAuthError && (
+                  <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: "block" }}>
+                    Tip: start by creating your first post.
+                  </Typography>
+                )}
+              </Paper>
+            </Box>
+          </Grid>
         )}
 
         {posts.map((post, index) => (
-          <motion.div
-            key={post.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
-          >
-            <PostCard post={post} />
-          </motion.div>
+          <Grid key={post.id} size={{ xs: 12, sm: 6, lg: 3 }}>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+            >
+              <PostCard post={post} />
+            </motion.div>
+          </Grid>
         ))}
+      </Grid>
       </motion.div>
-    </div>
+    </Box>
   );
 }
-

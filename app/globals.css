@@ -1,10 +1,6 @@
-@import "tailwindcss";
-@import "../src/theme/index.css";
-
-@layer base {
-  body {
-    @apply antialiased;
-  }
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .aspect-post {

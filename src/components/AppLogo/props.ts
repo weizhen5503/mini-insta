@@ -1,5 +1,6 @@
+import type { SxProps, Theme } from "@mui/material/styles";
+
 export interface AppLogoProps {
-  className?: string;
+  sx?: SxProps<Theme>;
   title?: string;
 }
-

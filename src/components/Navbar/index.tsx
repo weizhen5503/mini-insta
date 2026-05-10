@@ -2,42 +2,123 @@
 
 import React from "react";
 import Link from "next/link";
+import AppBar from "@mui/material/AppBar";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import InputBase from "@mui/material/InputBase";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import { alpha, useTheme } from "@mui/material/styles";
 import { PlusSquare, Home, Search, Heart, User } from "lucide-react";
 import { AppLogo } from "../AppLogo";
 import type { NavbarProps } from "./props";
 
 export function Navbar({ onCreatePost }: NavbarProps) {
+  const theme = useTheme();
+
   return (
-    <nav className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-zinc-200 z-50 flex items-center justify-center px-4">
-      <div className="max-w-5xl w-full flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <AppLogo className="w-7 h-7" />
-          <span className="font-serif italic text-xl font-bold hidden sm:block">Mini Instagram</span>
-        </Link>
+    <AppBar
+      position="fixed"
+      color="inherit"
+      elevation={0}
+      sx={{
+        borderBottom: 1,
+        borderColor: "divider",
+        zIndex: (t) => t.zIndex.drawer + 1,
+      }}
+    >
+      <Toolbar
+        sx={{
+          maxWidth: 1280,
+          width: "100%",
+          mx: "auto",
+          px: { xs: 2, sm: 2 },
+          minHeight: { xs: 56, sm: 64 },
+        }}
+      >
+        <Box component={Link} href="/" sx={{ display: "flex", alignItems: "center", gap: 1, textDecoration: "none", color: "inherit" }}>
+          <AppLogo sx={{ width: 28, height: 28 }} />
+          <Typography
+            variant="h6"
+            component="span"
+            sx={{
+              display: { xs: "none", sm: "block" },
+              fontFamily: "var(--font-serif), serif",
+              fontStyle: "italic",
+              fontWeight: 700,
+            }}
+          >
+            Mini Instagram
+          </Typography>
+        </Box>
 
-        <div className="hidden md:flex items-center searchbar">
-          <Search className="w-4 h-4 text-zinc-400" />
-          <input
-            type="text"
+        <Box
+          sx={{
+            display: { xs: "none", md: "flex" },
+            alignItems: "center",
+            ml: 3,
+            px: 1.5,
+            py: 0.75,
+            borderRadius: 2,
+            border: 1,
+            borderColor: "divider",
+            bgcolor: (t) => alpha(t.palette.text.primary, 0.04),
+            width: 288,
+            transition: (t) =>
+              t.transitions.create(["background-color", "border-color"], {
+                duration: t.transitions.duration.shorter,
+              }),
+            "&:focus-within": {
+              bgcolor: "background.paper",
+              borderColor: "divider",
+            },
+          }}
+        >
+          <Search size={16} color={theme.palette.text.secondary} />
+          <InputBase
             placeholder="Search"
-            className="ml-2 search-input"
+            sx={{
+              ml: 1,
+              flex: 1,
+              fontSize: 14,
+              "& input::placeholder": {
+                color: "text.secondary",
+                opacity: 1,
+              },
+            }}
+            inputProps={{ "aria-label": "search" }}
           />
-        </div>
+        </Box>
 
-        <div className="flex items-center gap-5">
-          <Link href="/" className="hover:scale-110 transition-transform">
-            <Home className="w-6 h-6" />
-          </Link>
-          <button onClick={onCreatePost} className="hover:scale-110 transition-transform cursor-pointer">
-            <PlusSquare className="w-6 h-6" />
-          </button>
-          <Heart className="w-6 h-6 cursor-pointer hover:scale-110 transition-transform" />
-          <div className="w-6 h-6 rounded-full bg-zinc-200 overflow-hidden cursor-pointer border border-zinc-300">
-            <User className="w-full h-full p-1 text-zinc-500" />
-          </div>
-        </div>
-      </div>
-    </nav>
+        <Box sx={{ flexGrow: 1 }} />
+
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <IconButton component={Link} href="/" size="medium" aria-label="Home" sx={{ "&:hover": { transform: "scale(1.08)" } }}>
+            <Home size={22} />
+          </IconButton>
+          <IconButton onClick={onCreatePost} size="medium" aria-label="Create post" sx={{ "&:hover": { transform: "scale(1.08)" } }}>
+            <PlusSquare size={22} />
+          </IconButton>
+          <IconButton size="medium" aria-label="Activity" sx={{ "&:hover": { transform: "scale(1.08)" } }}>
+            <Heart size={22} />
+          </IconButton>
+          <Box
+            sx={{
+              width: 28,
+              height: 28,
+              borderRadius: "50%",
+              bgcolor: "action.hover",
+              border: 1,
+              borderColor: "divider",
+              display: "grid",
+              placeItems: "center",
+              cursor: "pointer",
+            }}
+          >
+            <User size={18} style={{ color: theme.palette.text.secondary }} />
+          </Box>
+        </Box>
+      </Toolbar>
+    </AppBar>
   );
 }
-

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import "./globals.css";
 import { ThemeScript } from "./ThemeScript";
+import { MuiProviders } from "@app/theme/MuiProviders";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -31,8 +33,10 @@ export default function RootLayout({
       <head>
         <ThemeScript />
       </head>
-      <body className={`${inter.variable} ${playfair.variable} antialiased`}>
-        {children}
+      <body className={`${inter.variable} ${playfair.variable}`}>
+        <AppRouterCacheProvider options={{ key: "mui" }}>
+          <MuiProviders>{children}</MuiProviders>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );

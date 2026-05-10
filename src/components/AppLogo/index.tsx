@@ -1,16 +1,18 @@
 "use client";
 
 import React from "react";
+import Box from "@mui/material/Box";
 import type { AppLogoProps } from "./props";
 
-export function AppLogo({ className, title = "Mini Instagram" }: AppLogoProps) {
+export function AppLogo({ sx, title = "Mini Instagram" }: AppLogoProps) {
   return (
-    <svg
+    <Box
+      component="svg"
       viewBox="0 0 64 64"
       role="img"
       aria-label={title}
-      className={className}
       xmlns="http://www.w3.org/2000/svg"
+      sx={{ display: "block", flexShrink: 0, ...sx }}
     >
       <defs>
         <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
@@ -31,7 +33,6 @@ export function AppLogo({ className, title = "Mini Instagram" }: AppLogoProps) {
         strokeLinejoin="round"
       />
       <circle cx="46" cy="20" r="2.6" fill="white" opacity="0.95" />
-    </svg>
+    </Box>
   );
 }
-
